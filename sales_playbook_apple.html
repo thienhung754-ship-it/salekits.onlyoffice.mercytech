@@ -1018,7 +1018,7 @@
       box-sizing: border-box;
     }
 
-    @media (max-width: 1100px) {
+    @media only screen and (max-width: 1100px) {
       .quote-studio-grid {
         grid-template-columns: 1fr;
       }
@@ -1331,7 +1331,7 @@
       color: #34d399;
     }
 
-    @media (max-width: 480px) {
+    @media only screen and (max-width: 480px) {
       .repeater-add-actions {
         grid-template-columns: 1fr;
       }
@@ -1349,8 +1349,7 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
       padding: 24px;
-      display: flex;
-      justify-content: center;
+      display: block;
       overflow-x: auto;
       box-shadow: inset 0 2px 10px rgba(154, 52, 18, 0.06);
     }
@@ -1364,7 +1363,8 @@
       background: #ffffff !important;
       color: #0f172a !important;
       width: 100%;
-      max-width: 650px;
+      max-width: 660px;
+      margin: 0 auto;
       padding: 32px 36px;
       border-radius: 4px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
@@ -1379,6 +1379,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 12px;
       padding-bottom: 12px;
       border-bottom: 2px solid #0f172a;
       margin-bottom: 14px;
@@ -1745,7 +1746,7 @@
     /* ========================================================================= */
     /* COMPREHENSIVE MOBILE & TABLET RESPONSIVE SYSTEM */
     /* ========================================================================= */
-    @media (max-width: 768px) {
+    @media only screen and (max-width: 768px) {
       /* Header compact layout */
       .app-header {
         padding: 10px 12px;
@@ -1954,9 +1955,9 @@
         font-size: 12.5px;
       }
 
-      /* A4 Preview Sheet on Mobile */
+      /* A4 Preview Sheet on Mobile & Split-Screen */
       .a4-preview-scroll-wrapper {
-        padding: 8px 4px 14px 4px;
+        padding: 12px 10px 14px 10px;
         border-radius: var(--radius-md);
         border: 1px solid var(--border-color);
         overflow-x: auto;
@@ -1964,8 +1965,11 @@
       }
 
       .a4-sheet {
-        width: 760px;
-        min-width: 760px;
+        width: 100%;
+        min-width: 0;
+        max-width: 660px;
+        margin: 0 auto;
+        padding: 24px 22px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       }
 
@@ -2041,7 +2045,15 @@
       }
     }
 
-    @media (max-width: 480px) {
+    @media only screen and (max-width: 540px) {
+      .a4-sheet {
+        width: 580px;
+        min-width: 580px;
+        padding: 22px 20px;
+      }
+    }
+
+    @media only screen and (max-width: 480px) {
       .theme-toggle-btn {
         padding: 6px 9px;
         font-size: 10.5px;
@@ -2054,6 +2066,40 @@
 
       .repeater-controls-grid .form-row:last-child {
         grid-column: 1 / -1;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm 12mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        background-image: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        display: block !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .a4-sheet, #a4QuotationSheet {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        padding: 4mm 6mm !important;
+        box-sizing: border-box !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
       }
     }
   </style>
@@ -2480,11 +2526,11 @@
                 <thead>
                   <tr>
                     <th style="width: 6%;">STT</th>
-                    <th>Tên Hạng mục / Phần mềm</th>
-                    <th style="width: 10%;">ĐVT</th>
-                    <th style="width: 10%;">SL</th>
-                    <th style="width: 22%;">Đơn giá (VNĐ)</th>
-                    <th style="width: 24%;">Thành tiền (VNĐ)</th>
+                    <th style="width: 44%;">Tên Hạng mục / Phần mềm</th>
+                    <th style="width: 8%;">ĐVT</th>
+                    <th style="width: 8%;">SL</th>
+                    <th style="width: 16%;">Đơn giá (VNĐ)</th>
+                    <th style="width: 18%;">Thành tiền (VNĐ)</th>
                   </tr>
                 </thead>
                 <tbody id="a4TableBody">
@@ -4564,12 +4610,12 @@
       }
     }
 
-    // Print Quotation (Clean Single-Page A4)
+    // Print Quotation (Clean Single-Page A4 — Zero Edge Clipping)
     function printQuotationA4() {
       var sheet = document.getElementById('a4QuotationSheet');
       if (!sheet) return;
 
-      var printWindow = window.open('', '_blank', 'width=850,height=1100');
+      var printWindow = window.open('', '_blank', 'width=900,height=1100');
       if (!printWindow) {
         window.print();
         return;
@@ -4581,16 +4627,25 @@
         styleHtml += s.outerHTML;
       });
 
+      var baseHref = (window.location && window.location.origin && window.location.origin !== 'null')
+        ? '<base href="' + window.location.origin + '/">'
+        : '';
+
       var customPrintStyle = '<style>' +
-        '@page { size: A4 portrait; margin: 8mm 12mm; } ' +
-        '* { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } ' +
-        'html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; width: 100% !important; display: flex !important; justify-content: center !important; } ' +
-        '.a4-sheet { width: 100% !important; max-width: 100% !important; box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; } ' +
+        '@page { size: A4 portrait; margin: 10mm 12mm; } ' +
+        '*, *::before, *::after { box-sizing: border-box !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } ' +
+        'html, body { background: #ffffff !important; background-image: none !important; margin: 0 !important; padding: 0 !important; width: 100% !important; min-width: 0 !important; max-width: 100% !important; display: block !important; overflow: visible !important; } ' +
+        '.a4-sheet, #a4QuotationSheet { width: 100% !important; min-width: 0 !important; max-width: 100% !important; box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 4mm 6mm !important; margin: 0 auto !important; overflow: visible !important; } ' +
+        '.a4-letterhead { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 12px !important; width: 100% !important; } ' +
+        '.a4-table { width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; } ' +
+        '.a4-table th, .a4-table td { word-wrap: break-word !important; overflow-wrap: break-word !important; } ' +
         '</' + 'style>';
 
       var printContent = '<!DOCTYPE html>' +
         '<html>' +
         '<head>' +
+          '<meta charset="UTF-8">' +
+          baseHref +
           '<title>Bao_Gia_Mercy_Tech</title>' +
           '<link rel="preconnect" href="https://fonts.googleapis.com">' +
           '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
@@ -4608,13 +4663,41 @@
       printWindow.document.close();
       printWindow.focus();
 
-      setTimeout(function() {
-        printWindow.print();
-        printWindow.close();
-      }, 450);
+      var triggered = false;
+      function triggerPrintOnce() {
+        if (triggered) return;
+        triggered = true;
+        try {
+          printWindow.focus();
+          printWindow.print();
+          printWindow.close();
+        } catch (e) {}
+      }
+
+      var imgs = printWindow.document.querySelectorAll('img');
+      if (imgs.length === 0) {
+        setTimeout(triggerPrintOnce, 400);
+      } else {
+        var loadedCount = 0;
+        function onImgDone() {
+          loadedCount++;
+          if (loadedCount >= imgs.length) {
+            setTimeout(triggerPrintOnce, 200);
+          }
+        }
+        imgs.forEach(function(img) {
+          if (img.complete) {
+            onImgDone();
+          } else {
+            img.addEventListener('load', onImgDone);
+            img.addEventListener('error', onImgDone);
+          }
+        });
+        setTimeout(triggerPrintOnce, 900);
+      }
     }
 
-    // Download High-Resolution JPG using html2canvas
+    // Download High-Resolution JPG using html2canvas (Offscreen Clean Clone — Zero Scroll/Viewport Clipping)
     async function downloadQuotationJPG() {
       var sheet = document.getElementById('a4QuotationSheet');
       if (!sheet) return;
@@ -4636,12 +4719,37 @@
         }
       }
 
+      var sandbox = document.createElement('div');
+      sandbox.style.position = 'fixed';
+      sandbox.style.top = '0';
+      sandbox.style.left = '-9999px';
+      sandbox.style.width = '680px';
+      sandbox.style.background = '#ffffff';
+      sandbox.style.padding = '0';
+      sandbox.style.margin = '0';
+      sandbox.style.zIndex = '-1';
+
+      var clone = sheet.cloneNode(true);
+      clone.style.width = '680px';
+      clone.style.minWidth = '680px';
+      clone.style.maxWidth = '680px';
+      clone.style.padding = '32px 36px';
+      clone.style.margin = '0';
+      clone.style.boxShadow = 'none';
+      clone.style.borderRadius = '0';
+      sandbox.appendChild(clone);
+      document.body.appendChild(sandbox);
+
       try {
-        var canvas = await window.html2canvas(sheet, {
+        var canvas = await window.html2canvas(clone, {
           scale: 2, // 2x Retina Resolution
           useCORS: true,
           allowTaint: true,
-          backgroundColor: '#ffffff'
+          backgroundColor: '#ffffff',
+          width: 680,
+          windowWidth: 1280,
+          scrollX: 0,
+          scrollY: 0
         });
 
         var docNumEl = document.getElementById('quoteDocNum');
@@ -4658,6 +4766,10 @@
       } catch (err) {
         console.error(err);
         showToast('Lỗi khi xuất ảnh JPG, vui lòng thử lại');
+      } finally {
+        if (sandbox && sandbox.parentNode) {
+          sandbox.parentNode.removeChild(sandbox);
+        }
       }
     }
 
